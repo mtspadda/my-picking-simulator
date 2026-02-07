@@ -1,0 +1,45 @@
+/**
+ * Validate GSI-128 barcode format
+ * GSI-128 format: (AI)data where AI is 2-4 digit application identifier
+ * Example: (00)123456789012345678
+ *
+ * @param {string} cartonId - The carton ID to validate
+ * @returns {boolean} True if valid GSI-128 format
+ */
+export const validateGSI128 = (cartonId) => {
+  if (!cartonId || typeof cartonId !== "string") {
+    return false;
+  }
+
+  // Basic GSI-128 pattern: starts with (XX) or (XXX) or (XXXX) followed by data
+  const gsi128Pattern = /^\(\d{2,4}\).{8,}$/;
+  return gsi128Pattern.test(cartonId);
+};
+
+/**
+ * Validate UUID format
+ * @param {string} uuid - The UUID to validate
+ * @returns {boolean} True if valid UUID format
+ */
+export const validateUUID = (uuid) => {
+  if (!uuid || typeof uuid !== "string") {
+    return false;
+  }
+
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidPattern.test(uuid);
+};
+
+/**
+ * Format location code (e.g., AB-12-A)
+ * @param {string} location - Raw location string
+ * @returns {string} Formatted location
+ */
+export const formatLocation = (location) => {
+  if (!location || typeof location !== "string") {
+    return "N/A";
+  }
+
+  return location.toUpperCase().trim();
+};

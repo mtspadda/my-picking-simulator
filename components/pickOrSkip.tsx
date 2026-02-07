@@ -8,12 +8,15 @@ import {
 } from "react-native";
 import { fetchLocations } from "../services/api";
 
-export default function PickOrSkip() {
+interface PickOrSkipProps {
+  onNavigateToDetails: (pickId: string) => void;
+}
+
+export default function PickOrSkip({ onNavigateToDetails }: PickOrSkipProps) {
   const [locationQueue, setLocationQueue] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch locations when component loads
   useEffect(() => {
     loadLocations();
   }, []);
@@ -27,7 +30,7 @@ export default function PickOrSkip() {
       setLocationQueue(locations);
     } catch (err) {
       console.error("Error loading locations:", err);
-      //setError(err.message);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -36,8 +39,10 @@ export default function PickOrSkip() {
   const handlePick = () => {
     if (locationQueue.length === 0) return;
 
-    const pickedLocation = locationQueue[0];
-    console.log("Picked:", pickedLocation);
+    const currentLocation = locationQueue[0];
+
+    // Call navigation callback
+    onNavigateToDetails(currentLocation.id);
 
     // Remove from queue
     setLocationQueue(locationQueue.slice(1));
@@ -49,7 +54,7 @@ export default function PickOrSkip() {
     const skippedLocation = locationQueue[0];
     console.log("Skipped:", skippedLocation);
 
-    // Remove from front and add to back
+    // Move to end of queue
     setLocationQueue([...locationQueue.slice(1), skippedLocation]);
   };
 
@@ -87,11 +92,16 @@ export default function PickOrSkip() {
     );
   }
 
+  const currentLocation = locationQueue[0];
+
   // Main UI
   return (
     <View style={styles.container}>
       <Text style={styles.locationLabel}>Location:</Text>
-      <Text style={styles.location}>{locationQueue[0]}</Text>
+      <Text style={styles.location}>{currentLocation.location}</Text>
+      <Text style={styles.uuid}>
+        ID: {currentLocation.id.substring(0, 8)}...
+      </Text>
       <Text style={styles.counter}>{locationQueue.length} remaining</Text>
 
       <View style={styles.buttonContainer}>
@@ -109,7 +119,7 @@ export default function PickOrSkip() {
           <Text style={styles.queueLabel}>Next up:</Text>
           {locationQueue.slice(1, 4).map((loc, index) => (
             <Text key={index} style={styles.queueItem}>
-              {loc}
+              {loc.location}
             </Text>
           ))}
         </View>
@@ -134,8 +144,14 @@ const styles = StyleSheet.create({
   location: {
     fontSize: 48,
     fontWeight: "bold",
-    marginBottom: 10,
+    marginBottom: 5,
     fontFamily: "monospace",
+  },
+  uuid: {
+    fontSize: 12,
+    color: "#999",
+    fontFamily: "monospace",
+    marginBottom: 5,
   },
   counter: {
     fontSize: 14,
@@ -144,7 +160,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: 24,
-    color: "#6e71ffff",
+    color: "#4CAF50",
     fontWeight: "bold",
     marginBottom: 20,
   },
@@ -161,20 +177,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   buttonContainer: {
-    flexDirection: "row",
+    flexDirection: "column",
     gap: 20,
+    marginBottom: 20,
   },
   pickButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: "#4c74afff",
     paddingHorizontal: 30,
     paddingVertical: 15,
     borderRadius: 8,
+    minWidth: 200,
+    alignItems: "center",
   },
   skipButton: {
     backgroundColor: "#f44336",
     paddingHorizontal: 30,
     paddingVertical: 15,
     borderRadius: 8,
+    minWidth: 200,
+    alignItems: "center",
   },
   retryButton: {
     backgroundColor: "#2196F3",
@@ -188,7 +209,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   queuePreview: {
-    marginTop: 40,
+    marginTop: 20,
     alignItems: "center",
   },
   queueLabel: {

@@ -1,31 +1,15 @@
-import PickOrSkip from "@/components/pick-or-skip";
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import PickOrSkip from "../../components/pickOrSkip";
 
-export default function App() {
-  const [count, setCount] = useState(0);
+export default function PickOrSkipScreen() {
+  const router = useRouter();
 
-  return (
-    <View style={styles.container}>
-      <PickOrSkip></PickOrSkip>
-    </View>
-  );
+  const handleNavigateToDetails = (pickId: string) => {
+    router.push({
+      pathname: "/pickDetails",
+      params: { pickId },
+    });
+  };
+
+  return <PickOrSkip onNavigateToDetails={handleNavigateToDetails} />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    marginBottom: 20,
-  },
-  count: {
-    fontSize: 18,
-    marginBottom: 20,
-  },
-});
