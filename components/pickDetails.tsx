@@ -126,6 +126,19 @@ export default function PickDetails({
         />
       </View>
 
+      <View style={styles.inputSection}>
+        <Text style={styles.inputLabel}>Destination:</Text>
+        <TextInput
+          style={styles.input}
+          value={cartonId}
+          onChangeText={setCartonId}
+          placeholder="900SHPSTGFLOOR"
+          placeholderTextColor="#999"
+          autoCapitalize="none"
+          autoCorrect={false}
+        />
+      </View>
+
       <View style={styles.detailsCard}>
         <DetailRow label="Zone" value={pickData.zone} />
         <DetailRow label="Aisle" value={pickData.aisle} />
@@ -218,7 +231,7 @@ const styles = StyleSheet.create({
     fontSize: 36,
     fontWeight: "bold",
     fontFamily: "monospace",
-    color: "#4CAF50",
+    color: "#0076d6ff",
   },
   detailsCard: {
     backgroundColor: "white",
